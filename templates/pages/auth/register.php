@@ -33,28 +33,28 @@ use DataForge\Support\Url;
                            autocomplete="username" required minlength="3" maxlength="30"
                            pattern="[A-Za-z0-9_]{3,30}" aria-describedby="username-hint">
                     <span class="field__hint" id="username-hint">
-                        De 3 a 30 caracteres: letras, digitos o guion bajo.
+                        De 3 a 30 caracteres: letras, dígitos o guion bajo.
                     </span>
                 </div>
 
                 <div class="field">
-                    <label class="field__label" for="email">Correo electronico</label>
+                    <label class="field__label" for="email">Correo electrónico</label>
                     <input class="input" type="email" id="email" name="email" value="<?= e($email) ?>"
                            autocomplete="email" required>
                 </div>
 
                 <div class="field">
-                    <label class="field__label" for="password">Contrasena</label>
+                    <label class="field__label" for="password">Contraseña</label>
                     <input class="input" type="password" id="password" name="password"
                            autocomplete="new-password" required minlength="12"
                            aria-describedby="password-hint">
                     <span class="field__hint" id="password-hint">
-                        Minimo 12 caracteres, con letras y digitos.
+                        Mínimo 12 caracteres, con letras y dígitos.
                     </span>
                 </div>
 
                 <div class="field">
-                    <label class="field__label" for="password_confirmation">Repite la contrasena</label>
+                    <label class="field__label" for="password_confirmation">Repite la contraseña</label>
                     <input class="input" type="password" id="password_confirmation" name="password_confirmation"
                            autocomplete="new-password" required minlength="12">
                 </div>
@@ -63,7 +63,7 @@ use DataForge\Support\Url;
             </form>
 
             <p class="small muted" style="margin-top:1.25rem">
-                Ya tienes cuenta. <a href="<?= Url::login() ?>">Inicia sesion</a>.
+                Ya tienes cuenta. <a href="<?= Url::login() ?>">Inicia sesión</a>.
             </p>
         </div>
     </section>

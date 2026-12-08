@@ -23,13 +23,15 @@ final class SqlGuardTest extends TestCase
         yield 'select simple' => ['SELECT * FROM clientes', 'SELECT * FROM clientes LIMIT 500'];
         yield 'select con limite' => ['SELECT id FROM clientes LIMIT 10', 'SELECT id FROM clientes LIMIT 10'];
         yield 'select minusculas' => ['select id from t', 'select id from t LIMIT 500'];
-        yield 'show tables' => ['SHOW TABLES', 'SHOW TABLES LIMIT 500'];
-        yield 'describe' => ['DESCRIBE clientes', 'DESCRIBE clientes LIMIT 500'];
-        yield 'explain' => ['EXPLAIN SELECT 1', 'EXPLAIN SELECT 1 LIMIT 500'];
+        yield 'show tables' => ['SHOW TABLES', 'SHOW TABLES'];
+        yield 'describe' => ['DESCRIBE clientes', 'DESCRIBE clientes'];
+        yield 'explain' => ['EXPLAIN SELECT 1', 'EXPLAIN SELECT 1'];
         yield 'with cte' => ['WITH t AS (SELECT 1) SELECT * FROM t', 'WITH t AS (SELECT 1) SELECT * FROM t LIMIT 500'];
         yield 'con punto y coma final' => ['SELECT 1;', 'SELECT 1 LIMIT 500'];
         yield 'con comentario de linea' => ["SELECT 1 -- comentario\n", 'SELECT 1 LIMIT 500'];
         yield 'literal con punto y coma' => ["SELECT ';' FROM t", "SELECT ';' FROM t LIMIT 500"];
+        yield 'select en varias líneas' => ["SELECT\n1", "SELECT\n1 LIMIT 500"];
+        yield 'texto con sintaxis de comentario' => ["SELECT 'valor -- literal'", "SELECT 'valor -- literal' LIMIT 500"];
         yield 'select con espacios' => ['   SELECT 1   ', 'SELECT 1 LIMIT 500'];
     }
 

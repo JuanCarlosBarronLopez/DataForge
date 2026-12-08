@@ -23,13 +23,13 @@ enum Theme: string
     public function label(): string
     {
         return match ($this) {
-            self::Neutral   => 'Grafito',
-            self::MediCare  => 'MediCare',
-            self::FoodPro   => 'FoodPro',
-            self::IronForge => 'IronForge',
-            self::LexDesk   => 'LexDesk',
-            self::EduBase   => 'EduBase',
-            self::ShopFlow  => 'ShopFlow',
+            self::Neutral   => 'Bosque',
+            self::MediCare  => 'Marea',
+            self::FoodPro   => 'Arcilla',
+            self::IronForge => 'Ámbar',
+            self::LexDesk   => 'Ciruela',
+            self::EduBase   => 'Cobalto',
+            self::ShopFlow  => 'Granada',
         };
     }
 

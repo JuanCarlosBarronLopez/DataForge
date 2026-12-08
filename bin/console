@@ -72,13 +72,13 @@ switch ($command) {
         break;
 
     case 'version':
-        $output('DataForge ' . (string) $container->get(\DataForge\Core\Config::class)->get('app.version', '4.0.0'));
+        $output('Omnara ' . (string) $container->get(\DataForge\Core\Config::class)->get('app.version', '5.0.0'));
         $output('PHP ' . PHP_VERSION);
 
         break;
 
     default:
-        $output('DataForge - consola de administracion');
+        $output('Omnara · consola de administración');
         $output('');
         $output('  migrate          Aplica las migraciones pendientes');
         $output('  migrate:status   Muestra las migraciones pendientes');

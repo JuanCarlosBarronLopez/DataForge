@@ -40,7 +40,7 @@ echo $view->partial('breadcrumb', ['crumbs' => $crumbs]);
             <div class="state" style="margin:var(--space-5)">
                 <p class="state__title">Esta base de datos esta vacia</p>
                 <p class="state__text">
-                    Crea una tabla para empezar a guardar registros. Podras definir el nombre, el tipo y si admite
+                    Crea una tabla para empezar a guardar registros. Podrás definir el nombre, el tipo y si admite
                     nulos de cada columna.
                 </p>
                 <a class="btn btn--primary btn--sm" href="<?= Url::tableCreateForm($database) ?>">Crear tabla</a>

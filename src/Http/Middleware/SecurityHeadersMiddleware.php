@@ -28,6 +28,9 @@ final class SecurityHeadersMiddleware implements Middleware
         $nonce = $this->nonce->generate();
 
         $response = $next($request);
+        if (!isset($response->headers()['Cache-Control'])) {
+            $response = $response->withHeader('Cache-Control', 'no-store');
+        }
 
         foreach ($this->headers->build($nonce) as $name => $value) {
             $response = $response->withHeader($name, $value);

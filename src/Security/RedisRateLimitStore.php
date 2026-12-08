@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace DataForge\Security;
 
+use Predis\Client;
+use Predis\PredisException;
+
 /**
  * Almacen de rate limiting sobre Redis.
  *
@@ -33,22 +36,21 @@ LUA;
 
     public function hit(string $key, int $windowSeconds): array
     {
-        $redis = new \Redis();
+        $redis = new Client([
+            'scheme'             => 'tcp',
+            'host'               => $this->host,
+            'port'               => $this->port,
+            'timeout'            => $this->timeout,
+            'read_write_timeout' => $this->timeout,
+            'password'           => $this->password,
+        ]);
 
         try {
-            $redis->connect($this->host, $this->port, $this->timeout);
-
-            if ($this->password !== null && $this->password !== '') {
-                $redis->auth($this->password);
-            }
-
-            $result = $redis->eval(
-                self::LUA_INCREMENT,
-                [$key, $windowSeconds],
-                1,
-            );
-        } catch (\RedisException $exception) {
-            throw new \RuntimeException('Redis no esta disponible: '.$exception->getMessage(), 0, $exception);
+            $result = $redis->executeRaw(['EVAL', self::LUA_INCREMENT, '1', $key, (string) $windowSeconds]);
+        } catch (PredisException $exception) {
+            throw new \RuntimeException('Redis no está disponible.', 0, $exception);
+        } finally {
+            $redis->disconnect();
         }
 
         if (!is_array($result) || count($result) < 2) {

@@ -142,7 +142,7 @@ final class AuthController extends Controller
         }
 
         $user  = $this->auth->requireUser();
-        $theme = $this->request()->input('theme', '') ?? '';
+        $theme = $this->request()->input('use_default') === '1' ? 'neutral' : ($this->request()->input('theme', '') ?? '');
 
         try {
             $this->auth->completeOnboarding((int) $user['id'], $theme);
@@ -152,7 +152,7 @@ final class AuthController extends Controller
             return $this->redirect(Url::onboarding());
         }
 
-        $this->flash->success('Listo. Tu espacio ya esta configurado.');
+        $this->flash->success('Tu espacio ya está configurado.');
 
         return $this->redirect(Url::dashboard());
     }

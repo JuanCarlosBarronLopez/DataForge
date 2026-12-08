@@ -40,7 +40,7 @@ final class QueryController extends Controller
             'currentUser' => $user,
             'databases'   => $this->databases->listFor($userId),
             'selected'    => $this->request()->query('database', '') ?? '',
-            'sql'         => $this->request()->query('sql', '')      ?? '',
+            'sql'         => '',
             'history'     => $this->history->recentFor($userId, 10),
             'result'      => null,
             'error'       => null,

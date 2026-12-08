@@ -15,18 +15,17 @@
 
 use DataForge\Support\Url;
 
-use function format_datetime;
-
 ?>
 <header class="page-head">
     <div>
-        <h1 class="page-head__title">Hola, <?= e((string) $currentUser['username']) ?></h1>
+        <p class="editorial-label dashboard-kicker">Espacio de trabajo</p>
+        <h1 class="page-head__title">Panel de datos</h1>
         <p class="page-head__lead">
-            Estas son las bases de datos que tienes registradas en este servidor.
+            Consulta tus bases, sus tablas y la actividad más reciente en un solo lugar.
         </p>
     </div>
     <div class="btn-group">
-        <a class="btn btn--primary" href="<?= Url::databases() ?>">Bases de datos</a>
+        <a class="btn btn--primary" href="<?= e(Url::databases().'#crear-base') ?>">Nueva base de datos</a>
         <a class="btn btn--secondary" href="<?= Url::query() ?>">Consola SQL</a>
     </div>
 </header>
@@ -35,15 +34,15 @@ use function format_datetime;
     <div class="metrics">
         <div class="metric">
             <div class="metric__value" data-live-metric="databases"><?= (int) count($databases) ?></div>
-            <div class="metric__label">Bases de datos tuyas</div>
+            <div class="metric__label">Bases propias</div>
         </div>
         <div class="metric">
             <div class="metric__value" data-live-metric="tables"><?= (int) $tableCount ?></div>
-            <div class="metric__label">Tablas en total</div>
+            <div class="metric__label">Tablas</div>
         </div>
         <div class="metric">
             <div class="metric__value" data-live-metric="rows"><?= (int) $rowCount ?></div>
-            <div class="metric__label">Filas contadas</div>
+            <div class="metric__label">Filas</div>
         </div>
     </div>
 
@@ -67,9 +66,9 @@ use function format_datetime;
                 <div class="panel__body panel__body--flush">
                     <?php if ($databases === []): ?>
                         <div class="state" style="margin:var(--space-5)">
-                            <p class="state__title">Aun no tienes bases de datos</p>
+                            <p class="state__title">Aún no tienes bases de datos</p>
                             <p class="state__text">
-                                Crea la primera para poder disenar tablas y trabajar con registros.
+                                Crea la primera para poder diseñar tablas y trabajar con registros.
                             </p>
                             <a class="btn btn--primary btn--sm" href="<?= Url::databases() ?>">Crear base de datos</a>
                         </div>
@@ -106,18 +105,27 @@ use function format_datetime;
                 <div class="panel__body panel__body--flush">
                     <?php if ($activity === []): ?>
                         <div class="state" style="margin:var(--space-5)" data-live-empty>
-                            <p class="state__title">Sin actividad todavia</p>
+                            <p class="state__title">Sin actividad todavía</p>
                             <p class="state__text">
-                                Cada operacion que cambie datos quedara registrada aqui, con la fecha y el objetivo.
+                                Aquí verás los cambios de base, tabla, registros y cuenta.
                             </p>
                         </div>
                     <?php endif ?>
                     <ul class="feed" data-live-activity <?= $activity === [] ? 'hidden' : '' ?>>
                         <?php foreach ($activity as $entry): ?>
+                            <?php $actionLabel = match ($entry['action']) {
+                                'create' => 'Creación',
+                                'update' => 'Edición',
+                                'alter'  => 'Estructura',
+                                'delete' => 'Eliminación',
+                                'insert' => 'Registro',
+                                'login'  => 'Acceso',
+                                default  => (string) $entry['action'],
+                            }; ?>
                             <li class="feed__item">
                                 <span class="feed__mark feed__mark--<?= e((string) $entry['action']) ?>" aria-hidden="true"></span>
-                                <span>
-                                    <span class="badge"><?= e((string) $entry['action']) ?></span>
+                                <span class="feed__detail">
+                                    <span class="badge"><?= e($actionLabel) ?></span>
                                     <span class="mono"><?= e((string) ($entry['target_name'] ?? '')) ?></span>
                                     <?php if (!empty($entry['db_context'])): ?>
                                         <span class="muted">en</span>
@@ -134,31 +142,19 @@ use function format_datetime;
 
         <div class="stack">
             <section class="panel">
-                <div class="panel__head"><h2 class="section-title">Atajos</h2></div>
-                <div class="panel__body">
-                    <ul class="stack stack--tight" style="list-style:none;padding:0">
-                        <li><a class="btn btn--secondary btn--block" href="<?= Url::databases() ?>">Nueva base de datos</a></li>
-                        <li><a class="btn btn--secondary btn--block" href="<?= Url::query() ?>">Consola SQL</a></li>
-                        <li><a class="btn btn--secondary btn--block" href="<?= Url::profile() ?>">Mi perfil</a></li>
-                        <li><a class="btn btn--secondary btn--block" href="<?= Url::docs() ?>">Documentacion</a></li>
-                    </ul>
-                </div>
-            </section>
-
-            <section class="panel">
-                <div class="panel__head"><h2 class="section-title">Servidor</h2></div>
+                <div class="panel__head"><h2 class="section-title">Tu espacio</h2></div>
                 <div class="panel__body">
                     <dl class="stack stack--tight" style="font-size:.9rem">
                         <div>
                             <dt class="muted small">Tema activo</dt>
-                            <dd><?= e(\DataForge\Support\Theme::tryFromName((string) $currentUser['theme'])?->label() ?? 'Grafito') ?></dd>
+                            <dd><?= e(\DataForge\Support\Theme::tryFromName((string) $currentUser['theme'])?->label() ?? 'Bosque') ?></dd>
                         </div>
                         <div>
                             <dt class="muted small">Cuenta creada</dt>
                             <dd><?= format_datetime((string) ($currentUser['created_at'] ?? '')) ?></dd>
                         </div>
                         <div>
-                            <dt class="muted small">Ultimo acceso</dt>
+                            <dt class="muted small">Último acceso</dt>
                             <dd><?= format_datetime($currentUser['last_login'] ?? null) ?></dd>
                         </div>
                     </dl>

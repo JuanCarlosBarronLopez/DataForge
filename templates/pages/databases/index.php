@@ -16,7 +16,7 @@ use DataForge\Support\Url;
     <div>
         <h1 class="page-head__title">Bases de datos</h1>
         <p class="page-head__lead">
-            Cada base de datos queda registrada a tu nombre. No puedes ver las de otros usuarios.
+            Abre, administra o crea una base de datos en tu espacio de trabajo.
         </p>
     </div>
 </header>
@@ -31,8 +31,7 @@ use DataForge\Support\Url;
                 <div class="state" style="margin:var(--space-5)">
                     <p class="state__title">Sin bases de datos</p>
                     <p class="state__text">
-                        Crea la primera con el formulario de la derecha. El nombre se valida antes de enviarlo al
-                        servidor MySQL.
+                        Usa el formulario Nueva base de datos para empezar.
                     </p>
                 </div>
             <?php else: ?>
@@ -65,7 +64,7 @@ use DataForge\Support\Url;
         </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="crear-base">
         <div class="panel__head">
             <h2 class="section-title">Nueva base de datos</h2>
         </div>
@@ -79,7 +78,7 @@ use DataForge\Support\Url;
                            pattern="[A-Za-z0-9_]{1,64}" placeholder="inventario_2026"
                            aria-describedby="name-hint">
                     <span class="field__hint" id="name-hint">
-                        Letras, digitos y guion bajo. Hasta 64 caracteres.
+                        Letras, dígitos y guion bajo. Hasta 64 caracteres.
                     </span>
                 </div>
 

@@ -55,7 +55,16 @@ final class ConnectionFactory
         return $this->connect($database);
     }
 
-    private function connect(?string $database): \PDO
+    public function reader(string $database, string $username, string $password): \PDO
+    {
+        if (!Identifier::isValid($database)) {
+            throw new \InvalidArgumentException('Nombre de base de datos inválido.');
+        }
+
+        return $this->connect($database, $username, $password);
+    }
+
+    private function connect(?string $database, ?string $username = null, ?string $password = null): \PDO
     {
         $dsn = sprintf('mysql:host=%s;port=%d;', $this->host, $this->port);
 
@@ -66,21 +75,24 @@ final class ConnectionFactory
         $dsn .= 'charset='.$this->charset;
 
         $options = [
-            \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
-            \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
-            \PDO::ATTR_EMULATE_PREPARES   => false,
-            \PDO::ATTR_STRINGIFY_FETCHES  => false,
+            \PDO::ATTR_ERRMODE                  => \PDO::ERRMODE_EXCEPTION,
+            \PDO::ATTR_DEFAULT_FETCH_MODE       => \PDO::FETCH_ASSOC,
+            \PDO::ATTR_EMULATE_PREPARES         => false,
+            \PDO::ATTR_STRINGIFY_FETCHES        => false,
+            \Pdo\Mysql::ATTR_MULTI_STATEMENTS   => false,
+            \Pdo\Mysql::ATTR_LOCAL_INFILE       => false,
+            \Pdo\Mysql::ATTR_USE_BUFFERED_QUERY => $username === null,
         ];
 
         if ($this->sslCa !== null && $this->sslCa !== '') {
-            $options[\PDO::MYSQL_ATTR_SSL_CA] = $this->sslCa;
+            $options[\Pdo\Mysql::ATTR_SSL_CA] = $this->sslCa;
 
             if (!$this->sslVerify) {
-                $options[\PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
             }
         }
 
-        return new \PDO($dsn, $this->username, $this->password, $options);
+        return new \PDO($dsn, $username ?? $this->username, $password ?? $this->password, $options);
     }
 
     public function systemDatabase(): string

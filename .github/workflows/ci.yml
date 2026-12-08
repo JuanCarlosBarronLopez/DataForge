@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, docs/portfolio-cleanup]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -24,12 +24,15 @@ jobs:
       - name: Preparar PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: pdo_mysql, gd, mbstring
           coverage: none
 
       - name: Instalar dependencias
         run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Auditar dependencias
+        run: composer audit --locked
 
       - name: Norma de estilo (PSR-12)
         run: composer lint
@@ -45,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       mysql:
-        image: mysql:8.4
+        image: mysql:9.7.4.1
         env:
           MYSQL_ROOT_PASSWORD: root_secret
           MYSQL_DATABASE: dataforge_test
@@ -71,7 +74,7 @@ jobs:
       - name: Preparar PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: pdo_mysql, gd, mbstring
           coverage: none
 
@@ -81,9 +84,6 @@ jobs:
       - name: Ejecutar la suite
         run: vendor/bin/phpunit
 
-      - name: Guardar el informe de cobertura
-        continue-on-error: true
-        run: vendor/bin/phpunit --coverage-clover=build/coverage.xml --coverage-text
 
   seguridad:
     name: Comprobaciones de higiene del repositorio

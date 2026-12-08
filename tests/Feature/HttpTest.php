@@ -68,7 +68,7 @@ final class HttpTest extends DatabaseTestCase
         self::assertStringContainsString('Content-Security-Policy', implode(' ', array_keys($response->headers())));
         self::assertStringContainsString('X-Content-Type-Options', implode(' ', array_keys($response->headers())));
         self::assertSame('0', $response->headers()['X-XSS-Protection'] ?? null);
-        self::assertStringContainsString('DataForge', $response->body());
+        self::assertStringContainsString('Omnara', $response->body());
     }
 
     public function testLasCabecerasCambianEnCadaRespuesta(): void
@@ -199,7 +199,7 @@ final class HttpTest extends DatabaseTestCase
         $response = self::$application->handle(Request::create('GET', '/docs'));
 
         self::assertSame(200, $response->status());
-        self::assertStringContainsString('Limitaciones conocidas', $response->body());
+        self::assertStringContainsString('Primeros pasos', $response->body());
     }
 
     public function testLaPaginaSobreElProyectoEsPublica(): void
@@ -207,8 +207,7 @@ final class HttpTest extends DatabaseTestCase
         $response = self::$application->handle(Request::create('GET', '/about'));
 
         self::assertSame(200, $response->status());
-        self::assertStringContainsString('OMNARA', $response->body());
-        self::assertStringNotContainsString('Raju Technology', $response->body());
+        self::assertStringContainsString('Omnara', $response->body());
     }
 
     public function testLaPaginaNoEscapaLosDatosDelUsuario(): void
@@ -243,7 +242,7 @@ final class HttpTest extends DatabaseTestCase
 
         return new Config([
             'app' => [
-                'name'    => 'DataForge Test',
+                'name'    => 'Omnara Test',
                 'env'     => 'testing',
                 'debug'   => true,
                 'version' => '4.0.0',

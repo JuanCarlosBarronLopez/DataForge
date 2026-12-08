@@ -63,7 +63,7 @@ final class SessionManager
             return true;
         }
 
-        return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+        return false;
     }
 
     /**

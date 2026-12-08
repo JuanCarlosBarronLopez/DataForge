@@ -8,7 +8,7 @@
  * @var string $selected
  * @var string $sql
  * @var list<array<string, mixed>> $history
- * @var array{columns: list<string>, rows: list<array<string, mixed>>, durationMs: int, truncated: bool, statement: string}|null $result
+ * @var array{columns: list<string>, rows: list<list<mixed>>, durationMs: int, truncated: bool, statement: string}|null $result
  * @var string|null $error
  * @var list<array{type: string, message: string}> $flash
  * @var \DataForge\Security\Csrf $csrf
@@ -21,7 +21,7 @@ use DataForge\Support\Url;
     <div>
         <h1 class="page-head__title">Consola SQL</h1>
         <p class="page-head__lead">
-            Ejecuta una consulta de lectura sobre una de tus bases de datos. No admite escrituras.
+            Consulta tus datos con una conexión MySQL de solo lectura.
         </p>
     </div>
 </header>
@@ -47,19 +47,23 @@ use DataForge\Support\Url;
 
                     <div class="field">
                         <label class="field__label" for="sql">Consulta</label>
-                        <textarea class="textarea" id="sql" name="sql" rows="6" spellcheck="false"
+                        <textarea class="textarea sql-editor" id="sql" required maxlength="20000" aria-describedby="sql-help" name="sql" rows="6" spellcheck="false"
                                   placeholder="SELECT * FROM clientes"><?= e($sql) ?></textarea>
-                        <span class="field__hint">
-                            Un enunciado por consulta. Se anade un limite automatico si la consulta no lo trae.
+                        <span class="field__hint" id="sql-help">
+                            Un enunciado de lectura por ejecución. Los resultados tienen un límite de filas.
                         </span>
                     </div>
 
                     <div class="btn-group">
-                        <button type="submit" class="btn btn--primary">Ejecutar</button>
+                        <button type="submit" class="btn btn--primary" <?= $databases === [] ? 'disabled' : '' ?>>Ejecutar consulta</button>
                     </div>
                 </form>
             </div>
         </section>
+
+        <?php if ($databases === []): ?>
+            <p class="alert alert--info">Crea una base de datos para ejecutar consultas. <a href="<?= e(Url::databases().'#crear-base') ?>">Crear base</a></p>
+        <?php endif ?>
 
         <?php if ($error !== null): ?>
             <div class="alert alert--error" role="alert">
@@ -77,16 +81,16 @@ use DataForge\Support\Url;
                 <div class="panel__body panel__body--flush">
                     <?php if ($result['rows'] === []): ?>
                         <div class="state" style="margin:var(--space-5)">
-                            <p class="state__title">La consulta no devolvio filas</p>
+                            <p class="state__title">La consulta no devolvió filas</p>
                             <p class="state__text">
-                                El enunciado se ejecuto sin errores. Revisa la condicion si esperabas resultados.
+                                Revisa los filtros si esperabas resultados.
                             </p>
                         </div>
                     <?php else: ?>
                         <?php if ($result['truncated']): ?>
                             <div class="alert alert--info" role="status">
                                 <span class="alert__icon" aria-hidden="true">i</span>
-                                <span class="alert__body">El resultado se corto en el limite de filas configurado.</span>
+                                <span class="alert__body">El resultado alcanzó el límite de filas o de tamaño.</span>
                             </div>
                         <?php endif ?>
                         <div class="table-wrap">
@@ -101,8 +105,8 @@ use DataForge\Support\Url;
                                 <tbody>
                                     <?php foreach ($result['rows'] as $row): ?>
                                         <tr>
-                                            <?php foreach ($result['columns'] as $column): ?>
-                                                <?php $value = $row[$column] ?? null ?>
+                                            <?php foreach ($result['columns'] as $columnIndex => $column): ?>
+                                                <?php $value = $row[$columnIndex] ?? null ?>
                                                 <td>
                                                     <?php if ($value === null): ?>
                                                         <span class="muted">NULL</span>
@@ -138,10 +142,10 @@ use DataForge\Support\Url;
                         <li class="feed__item">
                             <span class="feed__mark" aria-hidden="true"></span>
                             <span>
-                                <a href="<?= e(Url::query().'?database='.rawurlencode((string) $selected).'&sql='.rawurlencode((string) $entry['statement'])) ?>"
-                                   class="mono small" style="word-break:break-all">
+                                <button type="button" class="sql-history__button mono small"
+                                        data-query="<?= e((string) $entry['statement']) ?>">
                                     <?= e(\DataForge\Support\Str::limit((string) $entry['statement'], 90)) ?>
-                                </a>
+                                </button>
                                 <span class="feed__meta">
                                     <?= (int) $entry['row_count'] ?> fila(s) · <?= (int) $entry['duration_ms'] ?> ms
                                 </span>

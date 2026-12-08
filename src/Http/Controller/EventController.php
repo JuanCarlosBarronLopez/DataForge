@@ -44,21 +44,17 @@ final class EventController extends Controller
         return Response::stream(function () use ($userId): void {
             $this->openStream();
 
-            $lastId   = 0;
+            $snapshot = $this->feed->snapshot($userId);
+            $lastId   = $snapshot['lastId'];
+            $this->emit('snapshot', $snapshot);
             $deadline = time() + self::DURACION_SEGUNDOS;
             $lastBeat = time();
 
             while (time() < $deadline) {
-                if ($lastId === 0) {
-                    $snapshot = $this->feed->snapshot($userId);
-                    $lastId   = (int) $snapshot['lastId'];
-                    $this->emit('snapshot', $snapshot);
-                } else {
-                    $update = $this->feed->since($userId, $lastId);
-                    if ($update['entries'] !== []) {
-                        $lastId = (int) $update['lastId'];
-                        $this->emit('activity', $update);
-                    }
+                $update = $this->feed->since($userId, $lastId);
+                if ($update['entries'] !== []) {
+                    $lastId = $update['lastId'];
+                    $this->emit('activity', $update);
                 }
 
                 if (time() - $lastBeat >= self::LATIDO_SEGUNDOS) {

@@ -42,7 +42,14 @@ final class ExportService
 
         while (($row = $statement->fetch(\PDO::FETCH_ASSOC)) !== false) {
             fputcsv($handle, array_map(
-                static fn(mixed $value): string => $value === null ? '' : (string) $value,
+                static function (mixed $value): string {
+                    $text = (string) $value;
+                    if (is_string($value) && preg_match('/\A(?:[\t\r\n]|\s*[=+@-])/u', $text) === 1) {
+                        return "'".$text;
+                    }
+
+                    return $text;
+                },
                 $row,
             ), ',', '"', '');
         }
@@ -64,7 +71,7 @@ final class ExportService
         }
 
         $connection = $this->connections->forDatabase($database);
-        $dump       = sprintf("-- DataForge: volcado de `%s`\n", $database);
+        $dump       = sprintf("-- Omnara: volcado de `%s`\n", $database);
         $dump .= sprintf("-- Generado el %s\n\n", date('c'));
         $dump .= "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n\n";
 

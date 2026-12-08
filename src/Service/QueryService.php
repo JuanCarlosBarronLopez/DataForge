@@ -4,20 +4,14 @@ declare(strict_types=1);
 
 namespace DataForge\Service;
 
-use DataForge\Database\ConnectionFactory;
+use DataForge\Database\ScopedReader;
+use DataForge\Exception\ValidationException;
 use DataForge\Support\Logger;
 
-/**
- * Consola de consultas SQL en modo de solo lectura.
- *
- * La consola no es un interprete de SQL: acepta un unico enunciado de
- * lectura, le aplica un limite de filas y un tiempo de ejecucion maximo, y
- * nunca ejecuta sentencias de escritura.
- */
 final class QueryService
 {
     public function __construct(
-        private readonly ConnectionFactory $connections,
+        private readonly ScopedReader $reader,
         private readonly Logger $logger,
         private readonly SqlGuard $guard,
         private readonly int $maxRows = 500,
@@ -25,77 +19,55 @@ final class QueryService
     ) {}
 
     /**
-     * @return array{columns: list<string>, rows: list<array<string, mixed>>, durationMs: int, truncated: bool, statement: string}
-     *
-     * @throws \DataForge\Exception\ValidationException
+     * @return array{columns: list<string>, rows: list<list<mixed>>, durationMs: int, truncated: bool, statement: string}
      */
     public function execute(string $database, string $sql): array
     {
-        $statement = $this->guard->inspect($sql, $this->maxRows);
-
-        $connection = $this->connections->forDatabase($database);
-        $this->applyTimeout($connection);
-
-        $started = microtime(true);
-
+        $maxRows   = min(1_000, max(1, $this->maxRows));
+        $statement = $this->guard->inspect($sql, $maxRows + 1);
         try {
-            $result = $connection->query($statement);
+            $connection = $this->reader->connect($database);
+            $connection->exec(sprintf('SET SESSION MAX_EXECUTION_TIME = %d', min(30, max(1, $this->timeoutSeconds)) * 1000));
+            $connection->exec('SET SESSION TRANSACTION READ ONLY');
+        } catch (\LogicException|\RuntimeException $exception) {
+            $this->logger->warning('No se pudo abrir una conexión SQL de lectura', ['code' => $exception->getCode()]);
+            throw new ValidationException(['La consola de lectura no está disponible. Revisa la configuración de MySQL y APP_KEY.']);
+        }
+
+        $started = hrtime(true);
+        try {
+            $result    = $connection->query($statement);
+            $columns   = [];
+            $rows      = [];
+            $truncated = false;
+            $bytes     = 0;
+            if ($result !== false) {
+                for ($index = 0; $index < $result->columnCount(); ++$index) {
+                    $meta      = $result->getColumnMeta($index);
+                    $columns[] = is_array($meta) ? (string) ($meta['name'] ?? '') : '';
+                }
+                while (($row = $result->fetch(\PDO::FETCH_NUM)) !== false) {
+                    foreach ($row as $cell) {
+                        $bytes += strlen((string) $cell);
+                    }
+                    if ($bytes > 2_097_152 || count($rows) === $maxRows) {
+                        $truncated = true;
+                        break;
+                    }
+                    $rows[] = array_values($row);
+                }
+            }
         } catch (\PDOException $exception) {
-            $this->logger->warning('Error al ejecutar la consulta', [
-                'database' => $database,
-                'reason'   => $exception->getMessage(),
-            ]);
-
-            throw new \DataForge\Exception\ValidationException([
-                'El servidor MySQL rechazo la consulta: '.$exception->getMessage(),
-            ]);
+            $this->logger->info('MySQL rechazó una consulta', ['code' => $exception->getCode()]);
+            throw new ValidationException(['MySQL rechazó la consulta. Revisa la sintaxis, los permisos y los límites de ejecución.']);
         }
-
-        $durationMs = (int) round((microtime(true) - $started) * 1000);
-
-        if ($result === false) {
-            return ['columns' => [], 'rows' => [], 'durationMs' => $durationMs, 'truncated' => false, 'statement' => $statement];
-        }
-
-        $rows = $result->fetchAll(\PDO::FETCH_ASSOC);
-
-        /** @var list<array<string, mixed>> $rows */
-        $truncated = count($rows) >= $this->maxRows;
 
         return [
-            'columns'    => $this->columnNames($result),
-            'rows'       => array_slice($rows, 0, $this->maxRows),
-            'durationMs' => $durationMs,
+            'columns'    => $columns,
+            'rows'       => $rows,
+            'durationMs' => (int) round((hrtime(true) - $started) / 1_000_000),
             'truncated'  => $truncated,
             'statement'  => $statement,
         ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function columnNames(\PDOStatement $result): array
-    {
-        $names = [];
-
-        for ($index = 0, $count = $result->columnCount(); $index < $count; ++$index) {
-            $meta = $result->getColumnMeta($index);
-            if (is_array($meta) && isset($meta['name'])) {
-                $names[] = (string) $meta['name'];
-            }
-        }
-
-        return $names;
-    }
-
-    private function applyTimeout(\PDO $connection): void
-    {
-        try {
-            $connection->exec(sprintf('SET SESSION MAX_EXECUTION_TIME = %d', $this->timeoutSeconds * 1000));
-        } catch (\PDOException $exception) {
-            $this->logger->debug('El motor no admite MAX_EXECUTION_TIME', [
-                'reason' => $exception->getMessage(),
-            ]);
-        }
     }
 }

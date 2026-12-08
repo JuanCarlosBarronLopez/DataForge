@@ -13,8 +13,6 @@
 
 use DataForge\Support\Url;
 
-use function format_datetime;
-
 $pageLink = static fn(int $page): string => Url::activity().($page > 1 ? '?page='.$page : '');
 ?>
 <header class="page-head">

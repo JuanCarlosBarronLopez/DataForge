@@ -8,7 +8,7 @@
 #   docker build -t dataforge .
 #   docker run --rm -p 8080:80 -e DB_HOST=... dataforge
 
-FROM php:8.5-apache
+FROM php:8.6.0-apache-trixie
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -16,17 +16,18 @@ RUN apt-get update \
         libjpeg-dev \
         libfreetype6-dev \
         libzip-dev \
+        libonig-dev \
         unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql \
-        mysqli \
+        mbstring \
         gd \
         zip \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11.3 /usr/bin/composer /usr/bin/composer
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
     COMPOSER_NO_INTERACTION=1

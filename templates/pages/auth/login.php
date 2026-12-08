@@ -1,6 +1,6 @@
 <?php
 /**
- * Formulario de inicio de sesion.
+ * Formulario de inicio de sesión.
  *
  * @var string          $pageTitle
  * @var string          $email
@@ -17,7 +17,7 @@ use DataForge\Support\Url;
 <div class="auth-shell">
     <section class="panel auth-card">
         <div class="panel__body">
-            <h1 class="page-head__title" style="font-size:1.5rem">Iniciar sesion</h1>
+            <h1 class="page-head__title" style="font-size:1.5rem">Iniciar sesión</h1>
             <p class="muted small" style="margin-bottom:1.25rem">
                 Entra con el correo con el que creaste tu cuenta.
             </p>
@@ -29,13 +29,13 @@ use DataForge\Support\Url;
                 <input type="hidden" name="next" value="<?= e($next) ?>">
 
                 <div class="field">
-                    <label class="field__label" for="email">Correo electronico</label>
+                    <label class="field__label" for="email">Correo electrónico</label>
                     <input class="input" type="email" id="email" name="email" value="<?= e($email) ?>"
                            autocomplete="username" required autofocus>
                 </div>
 
                 <div class="field">
-                    <label class="field__label" for="password">Contrasena</label>
+                    <label class="field__label" for="password">Contraseña</label>
                     <input class="input" type="password" id="password" name="password"
                            autocomplete="current-password" required>
                 </div>

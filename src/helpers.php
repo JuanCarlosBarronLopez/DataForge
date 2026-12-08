@@ -66,7 +66,7 @@ if (!function_exists('theme_label')) {
     {
         $resolved = Theme::tryFromName((string) $theme);
 
-        return $resolved?->label() ?? 'Grafito';
+        return $resolved?->label() ?? 'Bosque';
     }
 }
 

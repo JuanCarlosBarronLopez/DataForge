@@ -176,7 +176,14 @@ final class AuthServiceTest extends DatabaseTestCase
         $id = $this->auth->register('usuario_diez', 'diez@example.com', 'Contrasena2026', 'Contrasena2026');
         $this->auth->login('diez@example.com', 'Contrasena2026', '127.0.0.1');
 
-        $this->auth->deleteAccount($id);
+        try {
+            $this->auth->deleteAccount($id, 'Incorrecta');
+            self::fail('La baja exige la contraseña actual');
+        } catch (ValidationException) {
+            self::assertNotNull($this->auth->user());
+        }
+
+        $this->auth->deleteAccount($id, 'Contrasena2026');
 
         self::assertNull($this->auth->user());
     }

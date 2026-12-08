@@ -31,8 +31,8 @@ if [ "${SKIP_MIGRATIONS:-0}" != "1" ]; then
     until php /var/www/html/bin/console migrate; do
         ATTEMPTS=$((ATTEMPTS + 1))
         if [ "$ATTEMPTS" -ge 10 ]; then
-            echo "Aviso: las migraciones no pudieron aplicarse en este arranque"
-            break
+            echo "No se pudieron aplicar las migraciones" >&2
+            exit 1
         fi
         echo "Reintento $ATTEMPTS: la base de datos todavia no responde"
         sleep 3

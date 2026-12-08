@@ -8,6 +8,7 @@ use DataForge\Core\Config;
 use DataForge\Core\Container;
 use DataForge\Core\View;
 use DataForge\Database\ConnectionFactory;
+use DataForge\Database\ScopedReader;
 use DataForge\Http\Middleware\ErrorHandlerMiddleware;
 use DataForge\Http\Middleware\RateLimitMiddleware;
 use DataForge\Repository\ActivityRepository;
@@ -86,6 +87,7 @@ final class AppServiceProvider
             return new SessionManager(
                 (int) $config->get('security.session.idle_timeout', 1800),
                 (int) $config->get('security.session.absolute_timeout', 28800),
+                parse_url((string) $config->get('app.url', ''), PHP_URL_SCHEME) === 'https',
             );
         });
 
@@ -147,8 +149,8 @@ final class AppServiceProvider
                 $templates.'/partials',
             );
 
-            $view->share('appName', (string) $config->get('app.name', 'DataForge'));
-            $view->share('appVersion', (string) $config->get('app.version', '4.0.0'));
+            $view->share('appName', (string) $config->get('app.name', 'Omnara'));
+            $view->share('appVersion', (string) $config->get('app.version', '5.0.0'));
 
             return $view;
         });
@@ -185,7 +187,7 @@ final class AppServiceProvider
             $config = $c->get(Config::class);
 
             return new QueryService(
-                $c->get(ConnectionFactory::class),
+                new ScopedReader($c->get(ConnectionFactory::class), (string) $config->get('app.key', '')),
                 $c->get(Logger::class),
                 new \DataForge\Service\SqlGuard(),
                 (int) $config->get('security.query.max_rows', 500),

@@ -110,14 +110,20 @@ final class ProfileController extends Controller
             }
         }
 
-        return $this->redirectTo($this->request()->header('Referer', Url::dashboard()) ?? Url::dashboard(), $mode);
+        return $this->redirectTo($user === null ? Url::home() : Url::profile().'#temas', $mode);
     }
 
     public function destroy(): Response
     {
         $user = $this->auth->requireUser();
 
-        $this->auth->deleteAccount((int) $user['id']);
+        try {
+            $this->auth->deleteAccount((int) $user['id'], $this->request()->input('current_password', '') ?? '');
+        } catch (ValidationException $exception) {
+            $this->flash->error($exception->firstError());
+
+            return $this->redirect(Url::profile().'#eliminar-cuenta');
+        }
 
         return $this->redirect(Url::login());
     }

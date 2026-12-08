@@ -35,7 +35,7 @@ final class LiveFeed
     /**
      * Entradas nuevas posteriores a un identificador.
      *
-     * @return array{entries: list<array<string, mixed>>, lastId: int, metrics: array{databases: int, tables: int, rows: int}}
+     * @return array{entries: list<array<string, mixed>>, lastId: int, metrics: array{databases: int, tables: int, rows: int}|null}
      */
     public function since(int $userId, int $lastId): array
     {
@@ -47,7 +47,7 @@ final class LiveFeed
         return [
             'entries' => $entries,
             'lastId'  => $this->lastId($entries) ?: $lastId,
-            'metrics' => $this->metrics($userId),
+            'metrics' => $entries === [] ? null : $this->metrics($userId),
         ];
     }
 

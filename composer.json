@@ -1,23 +1,26 @@
 {
-    "name": "juancarlosbarronlopez/dataforge",
-    "description": "DataForge: gestor web multiusuario de bases de datos MySQL. Proyecto academico en equipo (UTSJR).",
+    "name": "juancarlosbarronlopez/omnara",
+    "description": "Omnara, consola multiusuario para diseñar y consultar bases de datos MySQL.",
     "type": "project",
     "license": "MIT",
     "keywords": ["php", "mysql", "docker", "phpunit", "csrf", "rate-limiting", "redis", "crud"],
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.6",
         "ext-ctype": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-pdo": "*",
-        "ext-pdo_mysql": "*"
+        "ext-pdo_mysql": "*",
+        "predis/predis": "^3.8"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/phpstan": "^2.3",
         "phpstan/phpstan-strict-rules": "^2.0",
-        "phpunit/phpunit": "^13.0"
+        "phpunit/phpunit": "^13.5"
     },
     "autoload": {
         "psr-4": {

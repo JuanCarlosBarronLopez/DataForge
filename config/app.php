@@ -7,10 +7,11 @@ use DataForge\Support\Env;
 $root = dirname(__DIR__);
 
 return [
-    'name'    => Env::get('APP_NAME', 'DataForge'),
+    'name'    => 'Omnara',
     'env'     => Env::get('APP_ENV', 'development'),
     'debug'   => Env::bool('APP_DEBUG', false),
-    'version' => Env::get('APP_VERSION', '4.0.0'),
+    'version' => Env::get('APP_VERSION', '5.0.0'),
+    'key'     => Env::get('APP_KEY', ''),
     'url'     => Env::get('APP_URL', 'http://localhost:8080'),
 
     'paths' => [

@@ -12,8 +12,6 @@
 
 use DataForge\Support\Url;
 
-use function format_datetime;
-
 ?>
 <header class="page-head">
     <div>
@@ -40,7 +38,7 @@ use function format_datetime;
                     </div>
 
                     <div class="field">
-                        <label class="field__label" for="email">Correo electronico</label>
+                        <label class="field__label" for="email">Correo electrónico</label>
                         <input class="input" type="email" id="email" name="email" required
                                value="<?= e((string) $currentUser['email']) ?>">
                     </div>
@@ -63,19 +61,19 @@ use function format_datetime;
             <div class="panel__body stack">
                 <form class="form" method="post" action="<?= Url::profileTheme() ?>">
                     <?= $csrf->field('/profile/theme') ?>
-                    <fieldset style="border:0;padding:0">
-                        <legend class="field__label" style="margin-bottom:.75rem">Paleta</legend>
+                    <fieldset class="form-palette" data-palette-preview>
+                        <legend class="field__label">Paleta</legend>
                         <div class="swatch-grid">
                             <?php foreach ($themes as $theme): ?>
                                 <label class="swatch" data-theme="<?= e($theme->value) ?>">
                                     <input class="swatch__input" type="radio" name="theme" value="<?= e($theme->value) ?>"
                                         <?= ($currentUser['theme'] ?? '') === $theme->value ? 'checked' : '' ?>>
                                     <span class="swatch__chips" aria-hidden="true">
-                                        <span class="swatch__chip swatch__chip--accent" style="background:var(--accent-dark)"></span>
-                                        <span class="swatch__chip swatch__chip--accent" style="background:var(--accent-light)"></span>
+                                        <span class="swatch__chip swatch__chip--night"></span>
+                                        <span class="swatch__chip swatch__chip--day"></span>
                                     </span>
                                     <span class="swatch__name"><?= e($theme->label()) ?></span>
-                                    <span class="swatch__industry"><?= e($theme->industry()) ?></span>
+
                                 </label>
                             <?php endforeach ?>
                         </div>
@@ -110,7 +108,7 @@ use function format_datetime;
                         <dd><?= format_datetime((string) ($currentUser['created_at'] ?? '')) ?></dd>
                     </div>
                     <div>
-                        <dt class="muted small">Ultimo acceso</dt>
+                        <dt class="muted small">Último acceso</dt>
                         <dd><?= format_datetime($currentUser['last_login'] ?? null) ?></dd>
                     </div>
                 </dl>
@@ -118,41 +116,45 @@ use function format_datetime;
         </section>
 
         <section class="panel">
-            <div class="panel__head"><h2 class="section-title">Cambiar contrasena</h2></div>
+            <div class="panel__head"><h2 class="section-title">Cambiar contraseña</h2></div>
             <div class="panel__body">
                 <form class="form" method="post" action="<?= Url::profilePassword() ?>">
                     <?= $csrf->field('/profile/password') ?>
                     <div class="field">
-                        <label class="field__label" for="current_password">Contrasena actual</label>
+                        <label class="field__label" for="current_password">Contraseña actual</label>
                         <input class="input" type="password" id="current_password" name="current_password"
                                autocomplete="current-password" required>
                     </div>
                     <div class="field">
-                        <label class="field__label" for="new_password">Contrasena nueva</label>
+                        <label class="field__label" for="new_password">Contraseña nueva</label>
                         <input class="input" type="password" id="new_password" name="password"
                                autocomplete="new-password" required minlength="12">
-                        <span class="field__hint">Minimo 12 caracteres, con letras y digitos.</span>
+                        <span class="field__hint">Mínimo 12 caracteres, con letras y dígitos.</span>
                     </div>
                     <div class="field">
-                        <label class="field__label" for="confirm_password">Repite la contrasena nueva</label>
+                        <label class="field__label" for="confirm_password">Repite la contraseña nueva</label>
                         <input class="input" type="password" id="confirm_password" name="password_confirmation"
                                autocomplete="new-password" required minlength="12">
                     </div>
-                    <button type="submit" class="btn btn--secondary btn--block">Actualizar contrasena</button>
+                    <button type="submit" class="btn btn--secondary btn--block">Actualizar contraseña</button>
                 </form>
             </div>
         </section>
 
-        <section class="panel">
+        <section class="panel" id="eliminar-cuenta">
             <div class="panel__head"><h2 class="section-title">Eliminar cuenta</h2></div>
             <div class="panel__body">
                 <p class="small muted">
-                    Borra tu usuario, tus bases de datos registradas y tu avatar. Las bases de datos se quedan en el
-                    servidor MySQL porque la eliminacion es una operacion del motor.
+                    Elimina tu perfil y el registro de tus bases en Omnara. Los esquemas físicos permanecen en MySQL.
                 </p>
-                <form method="post" action="<?= Url::profileDelete() ?>"
+                <form class="form account-delete" method="post" action="<?= Url::profileDelete() ?>"
                       data-confirm="Eliminar la cuenta es permanente. Continuar?">
                     <?= $csrf->field('/profile/delete') ?>
+                    <div class="field">
+                        <label class="field__label" for="delete-password">Contraseña actual</label>
+                        <input class="input" id="delete-password" type="password" name="current_password"
+                               autocomplete="current-password" required>
+                    </div>
                     <button type="submit" class="btn btn--danger btn--block">Eliminar mi cuenta</button>
                 </form>
             </div>

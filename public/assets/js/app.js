@@ -1,5 +1,5 @@
 /**
- * DataForge - comportamiento de la interfaz.
+ * Omnara - comportamiento de la interfaz.
  *
  * Sin dependencias externas: toda la interaccion es local y no hay peticiones
  * a terceros (la CSP no necesita excepciones de origen).
@@ -18,14 +18,14 @@
 
         function close(returnFocus) {
             toggle.setAttribute('aria-expanded', 'false');
-            toggle.setAttribute('aria-label', 'Abrir menu de navegacion');
+            toggle.setAttribute('aria-label', 'Abrir menú de navegación');
             menu.classList.remove('is-open');
             if (returnFocus) toggle.focus();
         }
 
         function open() {
             toggle.setAttribute('aria-expanded', 'true');
-            toggle.setAttribute('aria-label', 'Cerrar menu de navegacion');
+            toggle.setAttribute('aria-label', 'Cerrar menú de navegación');
             menu.classList.add('is-open');
         }
 
@@ -47,48 +47,66 @@
         });
 
         window.addEventListener('resize', function () {
-            if (window.innerWidth > 768) close(false);
+            if (window.matchMedia("(min-width: 58rem)").matches) close(false);
         });
     }
 
-    /**
-     * Confirmacion en formulario para acciones destructivas.
-     */
     function initConfirmations() {
+        var dialog = document.getElementById('confirmAction');
+        if (!dialog || !dialog.showModal) return;
+
+        var pending = null;
+        var submitter = null;
         document.querySelectorAll('form[data-confirm]').forEach(function (form) {
             form.addEventListener('submit', function (event) {
-                var message = form.getAttribute('data-confirm');
-                if (message && !window.confirm(message)) {
-                    event.preventDefault();
+                if (pending === form && dialog.returnValue === 'confirm') return;
+                event.preventDefault();
+                pending = form;
+                submitter = event.submitter;
+                dialog.returnValue = '';
+                dialog.querySelector('#confirmText').textContent = form.dataset.confirm;
+                dialog.showModal();
+            });
+        });
+
+        dialog.addEventListener('close', function () {
+            if (dialog.returnValue === 'confirm' && pending) pending.requestSubmit(submitter || undefined);
+            else if (submitter) submitter.focus();
+            pending = null;
+            submitter = null;
+        });
+    }
+
+    function initPalettePreview() {
+        document.querySelectorAll('[data-palette-preview]').forEach(function (group) {
+            group.addEventListener('change', function (event) {
+                var radio = event.target;
+                if (radio.matches('input[name="theme"]:checked')) {
+                    document.documentElement.dataset.theme = radio.value;
                 }
             });
         });
     }
 
-    /**
-     * Cambio de modo de color: aplica el nuevo modo antes de enviar, para que
-     * el cambio se vea sin parpadeo en la siguiente carga.
-     */
-    function initColorMode() {
-        document.querySelectorAll('[data-mode-toggle]').forEach(function (form) {
-            form.addEventListener('submit', function () {
-                var current = document.documentElement.getAttribute('data-mode');
-                var next = current === 'dark' ? 'light' : 'dark';
-                document.documentElement.setAttribute('data-mode', next);
+    function initQueryEditor() {
+        var editor = document.getElementById('sql');
+        if (!editor) return;
+
+        document.querySelectorAll('button[data-query]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                editor.value = button.dataset.query;
+                editor.focus();
             });
         });
     }
 
-    /**
-     * Los controles de opcion se activan con teclado: Enter sobre un radio
-     * enviado por formulario navega; en la consola usamos submit explicito.
-     */
-    function initForms() {
-        document.querySelectorAll('form[data-autosubmit]').forEach(function (form) {
-            form.addEventListener('change', function () {
-                if (form.requestSubmit) form.requestSubmit();
-                else form.submit();
+    function initScrollableTables() {
+        document.querySelectorAll('.table-wrap').forEach(function (wrapper) {
+            var observer = new ResizeObserver(function () {
+                if (wrapper.scrollWidth > wrapper.clientWidth) wrapper.tabIndex = 0;
+                else wrapper.removeAttribute('tabindex');
             });
+            observer.observe(wrapper);
         });
     }
 
@@ -180,10 +198,12 @@
             item.appendChild(mark);
 
             var body = document.createElement('span');
+            body.className = 'feed__detail';
 
             var badge = document.createElement('span');
             badge.className = 'badge';
-            badge.textContent = entry.action;
+            var labels = { create: 'Creación', update: 'Edición', alter: 'Estructura', delete: 'Eliminación', insert: 'Registro', login: 'Acceso' };
+            badge.textContent = Object.hasOwn(labels, entry.action) ? labels[entry.action] : entry.action;
             body.appendChild(badge);
 
             var name = document.createElement('span');
@@ -258,7 +278,7 @@
 
         source.addEventListener('error', function () {
             failures += 1;
-            setStatus('Sin conexion', 'danger');
+            setStatus('Sin conexión', 'danger');
 
             // Tras varios fallos la sesion ha caducado: se vuelve al acceso.
             if (failures > 5 && source.readyState === EventSource.CLOSED) {
@@ -269,8 +289,9 @@
 
     initNavigation();
     initConfirmations();
-    initColorMode();
-    initForms();
+    initPalettePreview();
+    initQueryEditor();
+    if (typeof ResizeObserver !== 'undefined') initScrollableTables();
     initColumnBuilder();
     initLiveFeed();
 })();

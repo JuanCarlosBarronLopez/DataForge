@@ -30,14 +30,14 @@ final class HomeController extends Controller
         }
 
         return $this->render('home/index', [
-            'pageTitle' => 'DataForge',
+            'pageTitle' => '',
         ]);
     }
 
     public function docs(): Response
     {
         return $this->render('home/docs', [
-            'pageTitle' => 'Documentacion',
+            'pageTitle' => 'Documentación',
         ]);
     }
 

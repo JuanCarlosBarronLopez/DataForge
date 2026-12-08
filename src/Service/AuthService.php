@@ -287,19 +287,20 @@ final class AuthService
         }
     }
 
-    public function deleteAccount(int $userId): void
+    public function deleteAccount(int $userId, string $currentPassword): void
     {
         $user = $this->users->findById($userId);
-
-        if ($user !== null) {
-            $profilePic = $user['profile_pic'] ?? null;
-            if (is_string($profilePic)) {
-                $this->avatars->delete($profilePic);
-            }
+        if ($user === null || !$this->hasher->verify($currentPassword, (string) $user['password_hash'])) {
+            throw new ValidationException(['La contraseña actual no es correcta.']);
         }
 
         $this->users->delete($userId);
         $this->session->destroy();
+
+        $profilePic = $user['profile_pic'] ?? null;
+        if (is_string($profilePic)) {
+            $this->avatars->delete($profilePic);
+        }
     }
 
     /**

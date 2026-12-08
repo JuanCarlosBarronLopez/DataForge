@@ -95,6 +95,43 @@ final class CatalogueTest extends DatabaseTestCase
         self::adminConnections()->server()->exec('DROP DATABASE IF EXISTS `'.self::USER_DB.'`');
     }
 
+    public function testConsultaConCredencialesDeLecturaYResultadosAcotados(): void
+    {
+        $this->databases->create(self::$ownerId, self::USER_DB);
+        $connection = self::adminConnections();
+        $key        = bin2hex(random_bytes(32));
+        $reader     = new \DataForge\Database\ScopedReader($connection, $key);
+        $queries    = new \DataForge\Service\QueryService(
+            $reader,
+            new Logger(sys_get_temp_dir().'/omnara-test-logs'),
+            new \DataForge\Service\SqlGuard(),
+            2,
+        );
+
+        try {
+            $result = $queries->execute(self::USER_DB, 'SELECT 1 AS numero, 2 AS numero UNION ALL SELECT 3, 4 UNION ALL SELECT 5, 6');
+            self::assertSame(['numero', 'numero'], $result['columns']);
+            self::assertSame([[1, 2], [3, 4]], $result['rows']);
+            self::assertTrue($result['truncated']);
+
+            $result = $queries->execute(self::USER_DB, 'SHOW TABLES');
+            self::assertSame([], $result['rows']);
+            self::assertFalse($result['truncated']);
+
+            $privileges = $reader->connect(self::USER_DB)->query('SHOW GRANTS');
+            self::assertNotFalse($privileges);
+            $grantText = implode(' ', $privileges->fetchAll(\PDO::FETCH_COLUMN));
+            self::assertStringContainsString('GRANT USAGE ON *.*', $grantText);
+            self::assertStringContainsString('GRANT SELECT ON', $grantText);
+            self::assertStringContainsString(str_replace('_', '', self::USER_DB), str_replace(['_', '\\'], '', $grantText));
+            self::assertStringNotContainsString('GRANT OPTION', $grantText);
+            self::assertStringNotContainsString('INSERT', $grantText);
+        } finally {
+            $username = 'omn_ro_'.substr(hash_hmac('sha256', self::USER_DB, $key), 0, 24);
+            $connection->server()->exec(sprintf("DROP USER IF EXISTS '%s'@'%%'", $username));
+        }
+    }
+
     public function testRegistraYListaBasesDelUsuario(): void
     {
         $this->databases->create(self::$ownerId, self::USER_DB);

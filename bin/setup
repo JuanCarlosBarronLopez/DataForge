@@ -1,0 +1,34 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$template = file_get_contents($root.'/.env.example');
+if ($template === false) {
+    fwrite(STDERR, "No se pudo leer .env.example.\n");
+    exit(1);
+}
+
+$path = $root.'/.env';
+umask(0077);
+$file = @fopen($path, 'xb');
+if ($file === false) {
+    fwrite(STDERR, "No se creó .env. Revisa si existe o si la carpeta permite escritura.\n");
+    exit(1);
+}
+
+$config = str_replace(
+    ["APP_KEY=\n", "DB_PASS=\n", "MYSQL_ROOT_PASSWORD=\n"],
+    ['APP_KEY='.bin2hex(random_bytes(32))."\n", 'DB_PASS='.bin2hex(random_bytes(24))."\n",
+        'MYSQL_ROOT_PASSWORD='.bin2hex(random_bytes(24))."\n"],
+    str_replace("\r\n", "\n", $template),
+);
+$written = fwrite($file, $config);
+fclose($file);
+if ($written !== strlen($config)) {
+    fwrite(STDERR, "La escritura de .env quedó incompleta. Revisa el espacio y los permisos.\n");
+    exit(1);
+}
+
+fwrite(STDOUT, "Se creó .env con credenciales locales. Ejecuta docker compose up -d --build.\n");

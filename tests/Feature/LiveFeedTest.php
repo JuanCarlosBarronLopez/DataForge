@@ -112,6 +112,7 @@ final class LiveFeedTest extends DatabaseTestCase
 
     public function testLaRutaDeEventosExigeSesion(): void
     {
+        $_SESSION    = [];
         $application = new \DataForge\Core\Application(dirname(__DIR__, 2), self::config());
 
         $response = $application->handle(Request::create('GET', '/events'));
