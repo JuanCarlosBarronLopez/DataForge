@@ -1,8 +1,8 @@
-# Omnara
+# Data Forge
 
-Consola web multiusuario para diseñar y operar bases MySQL. Crea un esquema, construye sus tablas, edita registros y consulta los datos desde el navegador. Cada cuenta administra sus propias bases.
+Consola web multiusuario de **OMNARA S.A.S.** para diseñar y operar bases MySQL. Crea un esquema, construye sus tablas, edita registros y consulta los datos desde el navegador. Cada cuenta administra sus propias bases.
 
-![Panel de Omnara con bases, métricas y actividad reciente](docs/capturas/panel.png)
+![Panel de Data Forge con bases, métricas y actividad reciente](docs/capturas/panel.png)
 
 [Portada](docs/capturas/portada.png) · [Consola SQL](docs/capturas/consola.png) · [Vista móvil](docs/capturas/movil.png)
 
@@ -43,7 +43,7 @@ Para usar Redis, configura `RATE_LIMIT_STORAGE=redis` en `.env` y ejecuta `docke
 
 La consola verifica la propiedad de la base y ejecuta las consultas con una credencial MySQL que solo tiene `SELECT` sobre el esquema elegido. Tiene un presupuesto de filas y tamaño, y aplica el tiempo máximo del motor. Las operaciones de administración siguen rutas autenticadas con protección CSRF. Eliminar la cuenta exige la contraseña actual.
 
-La instalación necesita un servidor MySQL dedicado a Omnara. La cuenta de gestión crea y administra esquemas y aprovisiona sus cuentas de lectura. Consulta los permisos y el manejo de `APP_KEY` antes de desplegar. [Política de seguridad](SECURITY.md)
+La instalación necesita un servidor MySQL dedicado a Data Forge. La cuenta de gestión crea y administra esquemas y aprovisiona sus cuentas de lectura. Consulta los permisos y el manejo de `APP_KEY` antes de desplegar. [Política de seguridad](SECURITY.md)
 
 ## Desarrollar y actualizar
 
@@ -57,4 +57,4 @@ Usa un servidor MySQL de pruebas separado y configura `DB_HOST`, `DB_PORT`, `DB_
 
 Si ya tienes una instalación con MySQL 8.4, conserva su configuración, haz una copia de seguridad y prueba la actualización en otra instancia antes de migrar tus datos. Puedes fijar `MYSQL_IMAGE=mysql:8.4.13.1` mientras preparas la migración. La consola nueva requiere `APP_KEY` y los permisos de aprovisionamiento documentados. [Arquitectura y actualización](docs/ARCHITECTURE.md)
 
-Omnara se distribuye bajo [licencia MIT](LICENSE).
+Data Forge se distribuye bajo [licencia MIT](LICENSE).

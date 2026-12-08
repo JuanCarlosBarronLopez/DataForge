@@ -68,7 +68,8 @@ final class HttpTest extends DatabaseTestCase
         self::assertStringContainsString('Content-Security-Policy', implode(' ', array_keys($response->headers())));
         self::assertStringContainsString('X-Content-Type-Options', implode(' ', array_keys($response->headers())));
         self::assertSame('0', $response->headers()['X-XSS-Protection'] ?? null);
-        self::assertStringContainsString('Omnara', $response->body());
+        self::assertStringContainsString('Data Forge', $response->body());
+        self::assertStringContainsString('OMNARA S.A.S.', $response->body());
     }
 
     public function testLasCabecerasCambianEnCadaRespuesta(): void
@@ -207,7 +208,8 @@ final class HttpTest extends DatabaseTestCase
         $response = self::$application->handle(Request::create('GET', '/about'));
 
         self::assertSame(200, $response->status());
-        self::assertStringContainsString('Omnara', $response->body());
+        self::assertStringContainsString('Data Forge', $response->body());
+        self::assertStringContainsString('OMNARA S.A.S.', $response->body());
     }
 
     public function testLaPaginaNoEscapaLosDatosDelUsuario(): void
@@ -242,7 +244,8 @@ final class HttpTest extends DatabaseTestCase
 
         return new Config([
             'app' => [
-                'name'    => 'Omnara Test',
+                'name'    => 'Data Forge',
+                'company' => 'OMNARA S.A.S.',
                 'env'     => 'testing',
                 'debug'   => true,
                 'version' => '4.0.0',

@@ -1,8 +1,9 @@
 {
-    "name": "juancarlosbarronlopez/omnara",
-    "description": "Omnara, consola multiusuario para diseñar y consultar bases de datos MySQL.",
+    "name": "juancarlosbarronlopez/dataforge",
+    "description": "Data Forge, consola multiusuario para diseñar y consultar bases de datos MySQL.",
     "type": "project",
     "license": "MIT",
+    "authors": [{"name": "OMNARA S.A.S."}],
     "keywords": ["php", "mysql", "docker", "phpunit", "csrf", "rate-limiting", "redis", "crud"],
     "require": {
         "php": ">=8.6",

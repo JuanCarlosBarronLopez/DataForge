@@ -2,7 +2,7 @@
 
 ## 5.0.0
 
-- Identidad Omnara en la interfaz, los activos y la documentación.
+- Identidad de Data Forge y atribución a OMNARA S.A.S. en la interfaz y la documentación.
 - Portada, navegación de trabajo, panel y siete paletas rediseñados.
 - Consola con credenciales de solo lectura por esquema, resultados acotados y recuperación de consultas desde el editor.
 - Confirmaciones de eliminación accesibles y comprobación de contraseña en la baja de cuenta.

@@ -7,7 +7,8 @@ use DataForge\Support\Env;
 $root = dirname(__DIR__);
 
 return [
-    'name'    => 'Omnara',
+    'name'    => 'Data Forge',
+    'company' => 'OMNARA S.A.S.',
     'env'     => Env::get('APP_ENV', 'development'),
     'debug'   => Env::bool('APP_DEBUG', false),
     'version' => Env::get('APP_VERSION', '5.0.0'),

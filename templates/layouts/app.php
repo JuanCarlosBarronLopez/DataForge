@@ -23,20 +23,20 @@ $sections = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="description" content="Omnara. Diseña, consulta y administra tus bases MySQL desde el navegador.">
+    <meta name="description" content="Data Forge, consola web de OMNARA S.A.S. para diseñar, consultar y administrar bases MySQL.">
     <title><?= e($pageTitle === '' ? $appName : $pageTitle.' · '.$appName) ?></title>
     <link rel="stylesheet" href="/assets/css/themes.css?v=5">
     <link rel="stylesheet" href="/assets/css/app.css?v=5">
-    <link rel="stylesheet" href="/assets/css/omnara.css?v=5">
-    <link rel="icon" type="image/png" href="/assets/brand/omnara.png">
+    <link rel="stylesheet" href="/assets/css/data-forge.css?v=5">
+    <link rel="icon" type="image/png" href="/assets/brand/data-forge.png">
 </head>
 <body class="<?= $currentUser === null ? 'public-shell' : 'work-shell' ?>">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <header class="app-header">
     <div class="app-header__inner">
         <a class="brand" href="<?= Url::home() ?>">
-            <img class="brand__mark" src="/assets/brand/omnara.png" width="40" height="40" alt="">
-            <span class="brand__name">Omnara</span>
+            <img class="brand__mark" src="/assets/brand/data-forge.png" width="40" height="40" alt="">
+            <span class="brand__name"><?= e($appName) ?></span>
         </a>
         <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación"
                 aria-expanded="false" aria-controls="appNav">
@@ -80,10 +80,10 @@ $sections = [
 </main>
 <footer class="app-footer">
     <div class="app-footer__inner">
-        <p>Omnara <span class="muted">· Consola MySQL</span></p>
+        <p><?= e($appName) ?> <span class="muted">· <?= e($appCompany) ?></span></p>
         <ul class="app-footer__links">
             <li><a href="<?= Url::docs() ?>">Documentación</a></li>
-            <li><a href="<?= Url::about() ?>">Acerca de Omnara</a></li>
+            <li><a href="<?= Url::about() ?>">Acerca del proyecto</a></li>
             <li><a href="https://github.com/JuanCarlosBarronLopez/DataForge" rel="noopener">Código fuente</a></li>
         </ul>
     </div>

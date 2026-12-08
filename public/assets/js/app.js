@@ -1,5 +1,5 @@
 /**
- * Omnara - comportamiento de la interfaz.
+ * Data Forge - comportamiento de la interfaz.
  *
  * Sin dependencias externas: toda la interaccion es local y no hay peticiones
  * a terceros (la CSP no necesita excepciones de origen).

@@ -1,4 +1,4 @@
-# Contribuir a Omnara
+# Contribuir a Data Forge
 
 Ejecuta la aplicación con el entorno descrito en el [README](README.md). Para trabajar sin contenedor de aplicación, instala PHP 8.6, Composer 2.11 y las extensiones de `composer.json`. Usa `public/` como raíz web.
 

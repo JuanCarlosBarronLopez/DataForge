@@ -27,7 +27,7 @@ echo "OK: no hay archivos generados versionados"
 echo "=== correos electronicos ==="
 git grep -ohIE '[A-Za-z0-9._%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' -- ':!composer.lock' | sort -u || true
 
-echo "=== referencias a la empresa ficticia o a OMNARA ==="
+echo "=== referencias a Render ==="
 git grep -niIE 'render\.com|render\.yaml' -- ':!composer.lock' || true
 
 echo "=== archivos de mas de 512 KB ==="

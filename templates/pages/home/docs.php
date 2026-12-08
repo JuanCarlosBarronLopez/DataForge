@@ -5,7 +5,7 @@
 <header class="page-head">
     <div>
         <h1 class="page-head__title">Documentación</h1>
-        <p class="page-head__lead">Usa Omnara para organizar la estructura y los registros de tus bases MySQL.</p>
+        <p class="page-head__lead">Usa Data Forge para organizar la estructura y los registros de tus bases MySQL.</p>
     </div>
 </header>
 
@@ -33,7 +33,7 @@
     <section class="panel">
         <div class="panel__head"><h2 class="section-title">Administrar una instalación</h2></div>
         <div class="panel__body stack">
-            <p>Omnara separa la conexión de gestión de la conexión de lectura usada por la consola. La administración de una instalación incluye respaldar MySQL, proteger las credenciales y habilitar HTTPS cuando se expone la aplicación.</p>
+            <p>Data Forge separa la conexión de gestión de la conexión de lectura usada por la consola. La administración de una instalación incluye respaldar MySQL, proteger las credenciales y habilitar HTTPS cuando se expone la aplicación.</p>
             <p><a href="https://github.com/JuanCarlosBarronLopez/DataForge#puesta-en-marcha">Instalación y configuración</a> · <a href="https://github.com/JuanCarlosBarronLopez/DataForge/blob/main/SECURITY.md">Política de seguridad</a></p>
         </div>
     </section>

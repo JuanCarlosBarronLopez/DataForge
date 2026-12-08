@@ -149,7 +149,8 @@ final class AppServiceProvider
                 $templates.'/partials',
             );
 
-            $view->share('appName', (string) $config->get('app.name', 'Omnara'));
+            $view->share('appName', (string) $config->get('app.name', 'Data Forge'));
+            $view->share('appCompany', (string) $config->get('app.company', 'OMNARA S.A.S.'));
             $view->share('appVersion', (string) $config->get('app.version', '5.0.0'));
 
             return $view;

@@ -145,7 +145,7 @@ use DataForge\Support\Url;
             <div class="panel__head"><h2 class="section-title">Eliminar cuenta</h2></div>
             <div class="panel__body">
                 <p class="small muted">
-                    Elimina tu perfil y el registro de tus bases en Omnara. Los esquemas físicos permanecen en MySQL.
+                    Elimina tu perfil y el registro de tus bases en Data Forge. Los esquemas físicos permanecen en MySQL.
                 </p>
                 <form class="form account-delete" method="post" action="<?= Url::profileDelete() ?>"
                       data-confirm="Eliminar la cuenta es permanente. Continuar?">

@@ -71,7 +71,7 @@ final class ExportService
         }
 
         $connection = $this->connections->forDatabase($database);
-        $dump       = sprintf("-- Omnara: volcado de `%s`\n", $database);
+        $dump       = sprintf("-- Data Forge: volcado de `%s`\n", $database);
         $dump .= sprintf("-- Generado el %s\n\n", date('c'));
         $dump .= "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n\n";
 

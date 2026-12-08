@@ -1,5 +1,5 @@
 # ============================================
-# DataForge - Imagen de produccion
+# Data Forge - Imagen de producción
 # ============================================
 # Construye la aplicacion con sus dependencias y la deja servida por Apache
 # con el front controller en public/.
@@ -9,6 +9,9 @@
 #   docker run --rm -p 8080:80 -e DB_HOST=... dataforge
 
 FROM php:8.6.0-apache-trixie
+
+LABEL org.opencontainers.image.title="Data Forge" \
+      org.opencontainers.image.vendor="OMNARA S.A.S."
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

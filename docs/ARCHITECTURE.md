@@ -1,4 +1,4 @@
-# Arquitectura de Omnara
+# Arquitectura de Data Forge
 
 ```mermaid
 flowchart LR
