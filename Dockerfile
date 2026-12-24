@@ -8,7 +8,7 @@
 #   docker build -t dataforge .
 #   docker run --rm -p 8080:80 -e DB_HOST=... dataforge
 
-FROM php:8.6.0-apache-trixie
+FROM php:8.6.1-apache-trixie
 
 LABEL org.opencontainers.image.title="Data Forge" \
       org.opencontainers.image.vendor="OMNARA S.A.S."
